@@ -1,0 +1,43 @@
+
+name: DATA SISWA - SMALL EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Project
+        uses: actions/checkout@v4
+
+      - name: Install Compiler
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+
+      - name: Compile Small EXE
+        shell: msys2 {0}
+        run: |
+          g++ main.cpp -o DataSiswa.exe -Os -s -fno-exceptions -fno-rtti
+
+      - name: Check File Size
+        shell: msys2 {0}
+        run: |
+          SIZE=$(stat -c%s DataSiswa.exe)
+          echo "Ukuran EXE: $SIZE bytes"
+          if [ "$SIZE" -ge 102400 ]; then
+            echo "Ukuran masih melebihi 100 KB"
+            exit 1
+          fi
+          echo "Ukuran EXE berhasil di bawah 100 KB"
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: DATA-SISWA-EXE
+          path: DataSiswa.exe
