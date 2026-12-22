@@ -1,5 +1,5 @@
 
-name: DATA SISWA - SMALL EXE
+name: DATA SISWA - PREMIUM BUILD
 
 on:
   push:
@@ -8,36 +8,45 @@ on:
 
 jobs:
   build:
+    name: 🚀 Build Aplikasi Data Siswa
     runs-on: windows-latest
 
     steps:
-      - name: Checkout Project
+      - name: 📥 Mengambil Project
         uses: actions/checkout@v4
 
-      - name: Install Compiler
+      - name: ⚙️ Menyiapkan Compiler C++
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
           install: mingw-w64-x86_64-gcc
 
-      - name: Compile Small EXE
+      - name: 🔨 Mengompilasi Program
         shell: msys2 {0}
         run: |
+          echo "================================"
+          echo "       DATA SISWA SYSTEM"
+          echo "================================"
           g++ main.cpp -o DataSiswa.exe -Os -s -fno-exceptions -fno-rtti
+          echo "COMPILE BERHASIL!"
 
-      - name: Check File Size
+      - name: 📊 Memeriksa Ukuran File
         shell: msys2 {0}
         run: |
           SIZE=$(stat -c%s DataSiswa.exe)
-          echo "Ukuran EXE: $SIZE bytes"
+          echo "Ukuran file: $SIZE bytes"
           if [ "$SIZE" -ge 102400 ]; then
-            echo "Ukuran masih melebihi 100 KB"
+            echo "ERROR: File mencapai 100 KB"
             exit 1
           fi
-          echo "Ukuran EXE berhasil di bawah 100 KB"
+          echo "STATUS: UKURAN DI BAWAH 100 KB"
 
-      - name: Upload EXE
+      - name: 📦 Menyimpan File EXE
         uses: actions/upload-artifact@v4
         with:
-          name: DATA-SISWA-EXE
+          name: DATA-SISWA-APPLICATION
           path: DataSiswa.exe
+          if-no-files-found: error
+
+      - name: 🎉 Build Selesai
+        run: echo "DATA SISWA BERHASIL DIBUAT!"
